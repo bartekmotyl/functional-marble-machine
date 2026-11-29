@@ -122,6 +122,8 @@ export function LevelScreen(props: Props) {
     // the player's own rows are for running only - Check all does not use them
     ...custom.map((tc, i) => ({ tc, label: t('lab.card', { n: i + 1 }), caseIndex: -1, secret: false, own: true })),
   ]
+  /** The cards Check all tests (not the player's own rows from the marble lab). */
+  const answerCards = cards.filter((c) => c.caseIndex >= 0)
   const card = cards[Math.min(selected, cards.length - 1)]
 
   const compiled = useMemo((): { program?: Program; error?: LangError } => {
@@ -190,7 +192,7 @@ export function LevelScreen(props: Props) {
     setResult(r)
     setView('all')
     const visibleCount = tests.visible.length
-    const shown = cards.map((c) => c.caseIndex).filter((ci) => ci >= 0)
+    const shown = answerCards.map((c) => c.caseIndex)
     const shownPass = shown.filter((ci) => r.cases[ci].pass).length
     const mistake = (text: string) => {
       setLost((m) => m + 1)
@@ -667,7 +669,7 @@ export function LevelScreen(props: Props) {
                           <span className="ex-num">🕵️</span>
                         </div>
                         <div className="res-io">
-                          {cards.every((c) => result.cases[c.caseIndex].pass)
+                          {answerCards.every((c) => result.cases[c.caseIndex].pass)
                             ? `${t('ui.secretResult', { ok, all: secret.length })} ${ok === secret.length ? '✅' : '❌'}`
                             : t('ui.secretWait')}
                         </div>
